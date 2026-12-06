@@ -246,7 +246,7 @@ public class Main {
     }
 
     // =================================================
-    // ANGGOTA 3 - QUEUE, STACK, DAN HASH TABLE
+    // ANGGOTA 3 - QUEUE, STACK, DAN HASH TABLE (UI PRO)
     // =================================================
 
     static Queue<String> antrean = new LinkedList<>();
@@ -266,6 +266,7 @@ public class Main {
     static HashMap<String, Tim> hashTim = new HashMap<>();
 
     static void buatHashTable() {
+        hashTim.clear();
         for (Tim t : daftarTim) {
             hashTim.put(t.id, t);
         }
@@ -274,136 +275,175 @@ public class Main {
     // QUEUE
 
     static void tambahAntrean() {
-        System.out.print("Masukkan nama tim: ");
-        String nama = input.nextLine();
+        System.out.println("\n┌──────────────────────────────────────────┐");
+        System.out.println("│          [+] TAMBAH ANTREAN TIM          │");
+        System.out.println("└──────────────────────────────────────────┘");
+        System.out.print("  ➤ Masukkan nama tim : ");
+        String nama = input.nextLine().trim();
+
+        if (nama.isEmpty()) {
+            System.out.println("  [!] Nama tim tidak boleh kosong!");
+            return;
+        }
 
         antrean.offer(nama);
-
-        System.out.println(nama + " masuk antrean.");
+        System.out.println("  [✓] Berhasil! '" + nama + "' masuk ke urutan ke-" + antrean.size() + ".");
     }
 
     static void prosesAntrean() {
+        System.out.println("\n┌──────────────────────────────────────────┐");
+        System.out.println("│          [»] PROSES ANTREAN TIM          │");
+        System.out.println("└──────────────────────────────────────────┘");
         if (antrean.isEmpty()) {
-            System.out.println("Antrean kosong!");
+            System.out.println("  [!] Antrean saat ini kosong.");
         } else {
-            System.out.println(
-                    "Tim yang diproses: " + antrean.poll());
+            String diproses = antrean.poll();
+            System.out.println("  [★] Sedang memproses : " + diproses);
+            System.out.println("  [i] Sisa antrean     : " + antrean.size() + " tim");
         }
     }
 
     static void tampilkanAntrean() {
-        System.out.println("Isi antrean: " + antrean);
+        System.out.println("\n┌──────────────────────────────────────────┐");
+        System.out.println("│          [≡] DAFTAR ANTREAN TIM          │");
+        System.out.println("├────┬─────────────────────────────────────┤");
+        System.out.println("│ No │ Nama Tim                            │");
+        System.out.println("├────┼─────────────────────────────────────┤");
+
+        if (antrean.isEmpty()) {
+            System.out.println("│ -  │ (Belum ada tim di dalam antrean)    │");
+        } else {
+            int no = 1;
+            for (String tim : antrean) {
+                System.out.printf("│ %-2d │ %-35s │%n", no++, tim);
+            }
+        }
+        System.out.println("└────┴─────────────────────────────────────┘");
     }
 
     // STACK / UNDO
 
     static void ubahSkor() {
+        System.out.println("\n┌────────────────────────────────────────────────┐");
+        System.out.println("│           [✎] UBAH SKOR PERTANDINGAN           │");
+        System.out.println("├────┬───────────────────────────┬───────────────┤");
+        System.out.println("│ No │ Pertandingan              │ Skor Saat Ini │");
+        System.out.println("├────┼───────────────────────────┼───────────────┤");
+
         if (jadwal.isEmpty()) {
-            System.out.println("Belum ada pertandingan.");
+            System.out.println("│ -  │ (Belum ada jadwal pertandingan)           │");
+            System.out.println("└────┴───────────────────────────┴───────────────┘");
             return;
         }
 
         for (int i = 0; i < jadwal.size(); i++) {
-            System.out.println((i + 1) + ". " +
-                    jadwal.get(i).nama +
-                    " | Skor: " + jadwal.get(i).skor);
+            System.out.printf("│ %-2d │ %-25s │ %-13s │%n",
+                    (i + 1), jadwal.get(i).nama, jadwal.get(i).skor);
         }
+        System.out.println("└────┴───────────────────────────┴───────────────┘");
 
-        int nomor = bacaAngka("Pilih pertandingan: ") - 1;
+        int nomor = bacaAngka("  ➤ Pilih nomor pertandingan : ") - 1;
 
         if (nomor < 0 || nomor >= jadwal.size()) {
-            System.out.println("Nomor tidak valid!");
+            System.out.println("  [!] Nomor pertandingan tidak valid!");
             return;
         }
 
-        System.out.print("Masukkan skor baru: ");
+        System.out.print("  ➤ Masukkan skor baru       : ");
         String skorBaru = input.nextLine();
 
-        riwayatUndo.push(
-                new UndoData(nomor, jadwal.get(nomor).skor));
-
+        riwayatUndo.push(new UndoData(nomor, jadwal.get(nomor).skor));
         jadwal.get(nomor).skor = skorBaru;
 
-        System.out.println("Skor berhasil diperbarui.");
+        System.out.println("  [✓] Skor berhasil diperbarui! (Riwayat Undo tersimpan)");
     }
 
     static void undoSkor() {
+        System.out.println("\n┌──────────────────────────────────────────┐");
+        System.out.println("│         [↺] UNDO PERUBAHAN SKOR          │");
+        System.out.println("└──────────────────────────────────────────┘");
+
         if (riwayatUndo.isEmpty()) {
-            System.out.println("Tidak ada perubahan untuk Undo.");
+            System.out.println("  [!] Tidak ada riwayat perubahan untuk di-Undo.");
             return;
         }
 
         UndoData data = riwayatUndo.pop();
-
+        String skorSebelumUndo = jadwal.get(data.index).skor;
         jadwal.get(data.index).skor = data.skorLama;
 
-        System.out.println("Perubahan skor berhasil dibatalkan.");
+        System.out.println("  [✓] Undo berhasil untuk: " + jadwal.get(data.index).nama);
+        System.out.println("  [i] Skor dikembalikan dari [" + skorSebelumUndo + "] ke [" + data.skorLama + "]");
     }
 
     // HASH TABLE
 
     static void cariID() {
-        System.out.print("Masukkan ID tim: ");
-        String id = input.nextLine().toUpperCase();
+        buatHashTable(); // Memastikan data Hash Table selalu sinkron dengan daftarTim terbaru
+        System.out.println("\n┌──────────────────────────────────────────┐");
+        System.out.println("│         [?] PENCARIAN TIM BY ID          │");
+        System.out.println("└──────────────────────────────────────────┘");
+        System.out.print("  ➤ Masukkan ID tim : ");
+        String id = input.nextLine().trim().toUpperCase();
 
         Tim t = hashTim.get(id);
 
         if (t != null) {
-            System.out.println("Tim ditemukan!");
-            System.out.println("ID: " + t.id);
-            System.out.println("Nama: " + t.nama);
+            System.out.println("  ┌──────────────────────────────────────┐");
+            System.out.println("  │ [✓] DATA TIM DITEMUKAN               │");
+            System.out.println("  ├──────────────────────────────────────┤");
+            System.out.printf("  │ ID Tim   : %-25s │%n", t.id);
+            System.out.printf("  │ Nama Tim : %-25s │%n", t.nama);
+            System.out.printf("  │ Poin     : %-25d │%n", t.poin);
+            System.out.println("  └──────────────────────────────────────┘");
         } else {
-            System.out.println("ID tidak ditemukan!");
+            System.out.println("  [✗] Tim dengan ID '" + id + "' tidak ditemukan!");
         }
     }
 
     static void menuAntreanUndo() {
         while (true) {
-            System.out.println("\n===== MENU ANTREAN DAN UNDO =====");
-            System.out.println("1. Tambah Antrean");
-            System.out.println("2. Proses Antrean");
-            System.out.println("3. Tampilkan Antrean");
-            System.out.println("4. Ubah Skor");
-            System.out.println("5. Undo Skor");
-            System.out.println("6. Cari Tim dengan ID");
-            System.out.println("7. Kembali");
+            System.out.println("\n╔══════════════════════════════════════════╗");
+            System.out.println("║     MENU ANTREAN, UNDO & PENCARIAN ID    ║");
+            System.out.println("╠══════════════════════════════════════════╣");
+            System.out.println("║  [1] Tambah Antrean Tim                  ║");
+            System.out.println("║  [2] Proses Antrean Berikutnya           ║");
+            System.out.println("║  [3] Tampilkan Daftar Antrean            ║");
+            System.out.println("║  [4] Ubah Skor Pertandingan              ║");
+            System.out.println("║  [5] Undo Perubahan Skor                 ║");
+            System.out.println("║  [6] Cari Tim dengan ID (Hash Table)     ║");
+            System.out.println("║  [7] Kembali ke Menu Utama               ║");
+            System.out.println("╚══════════════════════════════════════════╝");
+            System.out.printf("  Status: %d Antrean | %d Riwayat Undo%n", antrean.size(), riwayatUndo.size());
 
-            int pilih = bacaAngka("Pilih menu: ");
+            int pilih = bacaAngka("  ➤ Pilih menu (1-7) : ");
 
             switch (pilih) {
                 case 1:
                     tambahAntrean();
                     break;
-
                 case 2:
                     prosesAntrean();
                     break;
-
                 case 3:
                     tampilkanAntrean();
                     break;
-
                 case 4:
                     ubahSkor();
                     break;
-
                 case 5:
                     undoSkor();
                     break;
-
                 case 6:
                     cariID();
                     break;
-
                 case 7:
                     return;
-
                 default:
-                    System.out.println("Pilihan tidak valid!");
+                    System.out.println("  [!] Pilihan tidak valid! Masukkan angka 1-7.");
             }
         }
     }
-
     // =================================================
     // ANGGOTA 4 - SORTING
     // =================================================
