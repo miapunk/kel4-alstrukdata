@@ -187,80 +187,12 @@ public class Main {
     // ANGGOTA 3 - QUEUE, STACK, DAN HASH TABLE (UI PRO)
     // =================================================
 
-    static Queue<String> antrean = new LinkedList<>();
-
-    static class UndoData {
-        int index;
-        String skorLama;
-
-        UndoData(int index, String skorLama) {
-            this.index = index;
-            this.skorLama = skorLama;
-        }
-    }
-
-    static Stack<UndoData> riwayatUndo = new Stack<>();
     static HashMap<String, Tim> hashTim = new HashMap<>();
 
     static void buatHashTable() {
         hashTim.clear();
         for (Tim t : daftarTim) {
             hashTim.put(t.id, t);
-        }
-    }
-
-    static void tambahAntrean() {
-        System.out.print("Masukkan nama tim yang mengantre: ");
-        String nama = input.nextLine();
-        antrean.offer(nama);
-        System.out.println("Tim '" + nama + "' berhasil masuk antrean.");
-    }
-
-    static void prosesAntrean() {
-        if (antrean.isEmpty()) {
-            System.out.println("Antrean kosong!");
-        } else {
-            String diproses = antrean.poll();
-            System.out.println("Memproses tim: " + diproses);
-        }
-    }
-
-    static void tampilkanAntrean() {
-        System.out.println("\n===== DAFTAR ANTREAN =====");
-        if (antrean.isEmpty()) {
-            System.out.println("Antrean kosong.");
-        } else {
-            int no = 1;
-            for (String a : antrean) {
-                System.out.println(no++ + ". " + a);
-            }
-        }
-    }
-
-    static void ubahSkor() {
-        System.out.println("\nDaftar Pertandingan:");
-        for (int i = 0; i < jadwal.size(); i++) {
-            System.out.println((i + 1) + ". " + jadwal.get(i).nama + " (Skor: " + jadwal.get(i).skor + ")");
-        }
-        int pilih = bacaAngka("Pilih nomor pertandingan yang ingin diubah: ") - 1;
-        if (pilih >= 0 && pilih < jadwal.size()) {
-            System.out.print("Masukkan skor baru (cth: 3-2): ");
-            String skorBaru = input.nextLine();
-            riwayatUndo.push(new UndoData(pilih, jadwal.get(pilih).skor));
-            jadwal.get(pilih).skor = skorBaru;
-            System.out.println("Skor berhasil diubah.");
-        } else {
-            System.out.println("Pilihan tidak valid!");
-        }
-    }
-
-    static void undoSkor() {
-        if (riwayatUndo.isEmpty()) {
-            System.out.println("Tidak ada riwayat undo.");
-        } else {
-            UndoData u = riwayatUndo.pop();
-            jadwal.get(u.index).skor = u.skorLama;
-            System.out.println("Undo berhasil! Skor dikembalikan ke: " + u.skorLama);
         }
     }
 
@@ -289,11 +221,11 @@ public class Main {
 
             int pilih = bacaAngka("Pilih menu: ");
             switch (pilih) {
-                case 1: tambahAntrean(); break;
-                case 2: prosesAntrean(); break;
-                case 3: tampilkanAntrean(); break;
-                case 4: ubahSkor(); break;
-                case 5: undoSkor(); break;
+                case 1: QueueManager.tambahAntrean(input); break;
+                case 2: QueueManager.prosesAntrean(); break;
+                case 3: QueueManager.tampilkanAntrean(); break;
+                case 4: StackUndo.ubahSkor(input, jadwal); break;
+                case 5: StackUndo.undoSkor(jadwal); break;
                 case 6: cariID(); break;
                 case 7: return;
                 default: System.out.println("Pilihan tidak valid!");
